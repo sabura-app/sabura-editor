@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readBoardFile } from '../src/board-file.js';
+import { SABURA_WEBMCP_TOOL_NAMES } from '../src/webmcp.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const catalog = JSON.parse(readFileSync(path.join(root, '.agents/plugins/marketplace.json')));
@@ -41,10 +42,31 @@ test('Codex catalog resolves a standalone desktop skill with complete instructio
   assert.deepEqual(readFileSync(path.join(skill, 'sabura.html')), readFileSync(original));
   const instructions = readFileSync(path.join(skill, 'SKILL.md'), 'utf8');
   assert.match(instructions, /^---\nname: sabura\n/);
-  for (const [, ref] of instructions.matchAll(/\]\((references\/[^)]+)\)/g)) {
-    assert.ok(existsSync(path.join(skill, ref)), ref);
+  const guide = readFileSync(path.join(skill, 'references/agent-api.md'), 'utf8');
+  for (const name of SABURA_WEBMCP_TOOL_NAMES) assert.ok(guide.includes(name), name);
+  for (const [base, text] of [[skill, instructions], [path.join(skill, 'references'), guide]]) {
+    for (const [, ref] of text.matchAll(/\]\(([^)]+\.md)\)/g)) {
+      assert.ok(existsSync(path.join(base, ref)), ref);
+    }
   }
   assert.equal(cli(skill, ['schema']).status, 0);
+});
+
+test('the installed skill example builds a board with attached connector endpoints', t => {
+  const { dir, skill } = install(t);
+  const instructions = readFileSync(path.join(skill, 'SKILL.md'), 'utf8');
+  const example = instructions.match(/```json\n([\s\S]*?)\n```/);
+  assert.ok(example, 'expected a board command example');
+  const file = path.join(dir, 'example.html');
+  const result = cli(skill, ['new', '--no-clobber', '--title', 'Checkout', '--commands', '-', '--out', file],
+    JSON.parse(example[1]));
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout).warningsTotal, 0);
+  const { objects } = read(file);
+  const connector = Object.values(objects).find(object => object.type === 'connector');
+  assert.ok(objects[connector.from.id]);
+  assert.ok(objects[connector.to.id]);
+  assert.notEqual(connector.from.id, connector.to.id);
 });
 
 test('both plugins can revise the other’s boards without touching earlier copies', t => {

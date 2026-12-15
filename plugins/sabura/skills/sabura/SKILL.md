@@ -1,6 +1,6 @@
 ---
 name: sabura
-description: Create or revise editable Sabura whiteboards, architecture maps, flowcharts and visual explanations as standalone HTML files. Use when the user asks for Sabura, an editable whiteboard, or a change to an open Sabura board or saved Sabura HTML file. For requests specifically for code, Mermaid, a static image or a different editor, use that format instead.
+description: Create, edit and present Sabura whiteboards, architecture maps, flowcharts and visual explanations as standalone HTML files. Use when the user asks for Sabura, an editable whiteboard, or a change to an open Sabura board or saved Sabura HTML file, including images and connectors. For requests specifically for code, Mermaid, a static image or a different editor, use that format instead.
 ---
 
 # Sabura in Codex Desktop
@@ -23,10 +23,12 @@ the prerequisite instead of inventing an unchecked board.
 
 ## Create or revise a file
 
-Plan a clear reading order. For repository diagrams, check the code and label
-uncertain relationships. Use [visual style](references/visual-style.md) and
-[illustrated layouts](references/illustrated-learning-journey.md). Write a JSON
-array using [commands](references/commands.md). For example:
+Start with the question the board should answer. Arrange the main shapes in
+reading order, then connect them and label branches. For repository diagrams,
+check the code and label uncertain relationships. Match existing boards. For
+new work, see [visual style](references/visual-style.md) and, for zoomable
+tutorials, [illustrated layouts](references/illustrated-learning-journey.md).
+Write a JSON array using [commands](references/commands.md). For example:
 
 ```json
 [
@@ -46,10 +48,11 @@ node scripts/sabura-board.mjs read saved.html
 node scripts/sabura-board.mjs edit saved.html --no-clobber --commands changes.json --out revised.html
 ```
 
-Check exit status, counts and warnings. Fix rejected commands, overlaps and
-overflow before delivery. Use temporary files for drafts. Check the final
-layout visually when possible. Link the final HTML and explain **Edit** and
-**Save Copy**. A file revision has a separate path. Live changes stay in the tab.
+Check exit status, counts and warnings. Fix rejected fields using the command
+schema. Use temporary files for drafts. Resolve overlaps and text overflow,
+then inspect the rendered board when possible. Layout warnings can miss arrows
+crossing labels or unrelated shapes. Link the final HTML and explain **Edit**
+and **Save Copy**. A file revision has a separate path. Live changes stay in the tab.
 
 ## Show the board
 
@@ -73,3 +76,10 @@ When the user wants changes in the open tab, use [Site tools](references/agent-a
 For manual drawing or image import see [interaction recipes](references/interactions.md)
 and [wheel](references/wheel.md). Never auto-save, sync to disk or overwrite the
 original. “Save” means request a new HTML download using **Save Copy**.
+
+## Present a board
+
+Start with **Fit to Content** for orientation. On large boards, frame each
+chapter at a readable zoom in story order. In Presentation mode, use the UI
+to pan and zoom. Check the visible area again after each move. Finish on a
+useful overview or the requested detail without changing the document.
