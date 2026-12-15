@@ -17,6 +17,7 @@
     "perf:render": "node scripts/measure-render.js",
     "plugin:build": "node scripts/build-plugin.js",
     "plugin:check": "node scripts/build-plugin.js --check",
+    "plugin:zip:codex": "npm run plugin:check && cd plugins/sabura && zip -qrX -FS ../../sabura-codex-plugin.zip plugin.json LICENSE assets skills -x \"*.DS_Store\"",
     "plugin:zip": "npm run plugin:check && rm -f sabura-plugin.zip && cd plugin && zip -qrX ../sabura-plugin.zip README.md .claude-plugin logo.png skills -x \"*.DS_Store\"",
     "evals": "node scripts/run-evals.js"
   },

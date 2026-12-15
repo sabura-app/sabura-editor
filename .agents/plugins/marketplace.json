@@ -1,0 +1,12 @@
+{
+  "name": "sabura",
+  "interface": { "displayName": "Sabura" },
+  "plugins": [
+    {
+      "name": "sabura",
+      "source": { "source": "local", "path": "./plugins/sabura" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

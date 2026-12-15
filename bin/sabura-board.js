@@ -30,7 +30,8 @@ const USAGE = `Usage:
   sabura-board edit <board.html> --commands <file|-> --out <board.html>
   sabura-board read <board.html>
   sabura-board schema
-Options: --editor <sabura.html>  editor runtime to package (default: bundled)`;
+Options: --editor <sabura.html>  editor runtime to package (default: bundled)
+         --no-clobber            refuse to replace an existing output file`;
 
 class UsageError extends Error {}
 
@@ -78,11 +79,13 @@ function run(argv) {
       commands: { type: 'string' },
       out: { type: 'string' },
       editor: { type: 'string' },
+      'no-clobber': { type: 'boolean' },
     },
   });
   const [action, file, ...extra] = positionals;
   if (extra.length) throw new UsageError(`Unexpected argument: ${extra[0]}`);
   const editorHtml = () => (values.editor ? readFileSync(values.editor, 'utf8') : bundledEditor());
+  const writeOptions = { flag: values['no-clobber'] ? 'wx' : 'w' };
 
   switch (action) {
     case 'new': {
@@ -90,7 +93,7 @@ function run(argv) {
       const out = requireOut(values);
       const commands = readCommands(values.commands);
       const result = createBoardFile(editorHtml(), { title: values.title, commands });
-      writeFileSync(out, result.html);
+      writeFileSync(out, result.html, writeOptions);
       return { ok: true, file: out, bytes: Buffer.byteLength(result.html), ...summarizeBoard(result.document), ...layoutReport(result.document) };
     }
     case 'edit': {
@@ -98,7 +101,7 @@ function run(argv) {
       const out = requireOut(values);
       const commands = readCommands(values.commands);
       const result = editBoardFile(readFileSync(file, 'utf8'), editorHtml(), { commands });
-      writeFileSync(out, result.html);
+      writeFileSync(out, result.html, writeOptions);
       return { ok: true, file: out, bytes: Buffer.byteLength(result.html), ...summarizeBoard(result.document), ...layoutReport(result.document) };
     }
     case 'read': {
@@ -131,7 +134,7 @@ function main() {
       process.stderr.write(JSON.stringify({ ok: false, message: err.message, errors: err.errors }) + '\n');
       return 1;
     }
-    if (err?.code === 'ENOENT' || err?.code === 'EACCES' || err?.code === 'EISDIR') {
+    if (['ENOENT', 'EACCES', 'EISDIR', 'EEXIST'].includes(err?.code)) {
       process.stderr.write(JSON.stringify({ ok: false, message: 'File error', errors: [err.message] }) + '\n');
       return 1;
     }

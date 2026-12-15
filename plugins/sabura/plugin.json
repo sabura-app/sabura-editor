@@ -1,0 +1,95 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "sabura",
+  "version": "1.1.3",
+  "description": "Draw and edit whiteboards with Codex. Each board is one HTML file with the full offline editor inside.",
+  "author": {
+    "name": "Sabura",
+    "url": "https://sabura.enkitech.de/"
+  },
+  "homepage": "https://sabura.enkitech.de/",
+  "repository": "https://github.com/sabura-app/sabura-editor",
+  "license": "MIT",
+  "keywords": [
+    "whiteboard",
+    "diagrams",
+    "offline",
+    "html"
+  ],
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "Sabura",
+        "shortDescription": "Draw editable diagrams that open offline",
+        "longDescription": "Turn a repository, process or idea into an editable whiteboard. Move shapes yourself and ask Codex to build on your changes using Site tools. Save Copy downloads a standalone HTML file with the editor included. Requires local Node.js.",
+        "developerName": "Sabura",
+        "category": "Productivity",
+        "capabilities": [
+          "Create whiteboards",
+          "Edit diagrams",
+          "Download HTML copies"
+        ],
+        "websiteURL": "https://sabura.enkitech.de/",
+        "supportURL": "https://github.com/sabura-app/sabura-editor/issues",
+        "privacyPolicyURL": "https://sabura.enkitech.de/privacy/",
+        "defaultPrompt": [
+          "Draw this repository’s architecture on a Sabura board.",
+          "Create an editable checkout flow with a failed payment branch.",
+          "Add a queue to the open Sabura board and keep my layout."
+        ],
+        "logo": "./assets/logo.png",
+        "composerIcon": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Create a board",
+              "prompt": "Make a Sabura board with an API connected to a database.",
+              "expected_behavior": "Create a standalone HTML file containing two labeled shapes and a connector."
+            },
+            {
+              "description": "Read a board",
+              "prompt": "What is connected to the API in this Sabura board?",
+              "expected_behavior": "Identify the connected database without changing the board."
+            },
+            {
+              "description": "Edit in the browser",
+              "prompt": "After I move Database, add a queue to the open board.",
+              "expected_behavior": "Use the current layout. If Site tools are unavailable, request the downloaded copy."
+            },
+            {
+              "description": "Undo one change",
+              "prompt": "Undo the queue addition on the open Sabura board.",
+              "expected_behavior": "Undo the last batch without undoing the manual move."
+            },
+            {
+              "description": "Download a copy",
+              "prompt": "Save a copy of the open Sabura board.",
+              "expected_behavior": "Request one HTML download and distinguish requested from verified delivery."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Explicitly different diagram format",
+              "prompt": "Write a Mermaid sequence diagram as Markdown only."
+            },
+            {
+              "description": "Plain text",
+              "prompt": "Explain a message queue in three sentences."
+            },
+            {
+              "description": "Code change",
+              "prompt": "Implement a queue consumer in this repository."
+            }
+          ]
+        },
+        "commerce": false
+      },
+      "publication": {
+        "release_notes": "Initial Codex release with editable HTML boards, live Site tools and explicit Save Copy downloads."
+      }
+    }
+  }
+}

@@ -41,6 +41,26 @@ Google Chrome is the primary release target and the browser used by the complete
 release verification suite. Sabura may work in other modern desktop browsers,
 but they are not currently part of the release gate.
 
+## Use with Codex Desktop
+
+Install the Sabura skill from this repository with a current Codex CLI.
+Use a local desktop chat with Node.js 22 or later available.
+
+```sh
+codex plugin marketplace add sabura-app/sabura-editor
+codex plugin add sabura@sabura
+```
+
+In a new chat, try “Draw this repository’s architecture on a Sabura board.”
+Choose **Edit**, move a service, then ask Codex to add a queue to the open
+board. Live edits use the built-in browser’s Site tools. When needed, the
+plugin temporarily serves just the validated board on `127.0.0.1`.
+
+**Save Copy** downloads a new standalone HTML file. The original stays
+unchanged. Save before closing or reloading. If Site tools are unavailable,
+give Codex the downloaded copy for your next change.
+See [setup and troubleshooting](https://sabura.enkitech.de/docs/#codex).
+
 ## Use with Claude
 
 The Sabura plugin gives Claude a skill for making and editing boards as files,
@@ -103,8 +123,16 @@ also run the Chrome browser verification on macOS:
 npm run test:e2e:chrome
 ```
 
-After changing `src/` or `bin/`, run `npm run plugin:build` so the plugin carries
-the current editor (CI fails otherwise). `npm run plugin:zip` builds
+After changing the runtime, CLI or shared skill references, run
+`npm run plugin:build` and `npm run plugin:check`. The two plugins share the
+same generated modules. Codex ships the full HTML file and Claude ships it
+split into parts. Edit Codex instructions in `plugins/sabura/skills/sabura/`
+(`SKILL.md`, `references/agent-api.md` and `preview.mjs`). Edit shared references
+in `plugin/skills/sabura/references/`. The Codex catalog is
+`.agents/plugins/marketplace.json`. Run `npm run plugin:zip:codex` to create
+`sabura-codex-plugin.zip` with its manifest at the root.
+
+`npm run plugin:zip` builds
 `sabura-plugin.zip` for the release, and `npm run evals` runs the plugin's eval
 suite in `evals/` against Claude (needs the `claude` command line tool, signed
 in). The `plugin/` folder holds only what the plugin ships, within the Claude

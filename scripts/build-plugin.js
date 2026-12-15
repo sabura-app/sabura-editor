@@ -1,5 +1,6 @@
 /**
- * Copies the Sabura skill's runtime files into plugin/skills/sabura/:
+ * Copies the shared runtime into both standalone skills. Claude uses
+ * plugin/skills/sabura/ and Codex uses plugins/sabura/skills/sabura/.
  *   scripts/sabura-board.mjs   bin/sabura-board.js
  *   scripts/src/**.mjs         the editor modules it uses, unchanged except that
  *                              relative imports point at the .mjs copies
@@ -24,6 +25,7 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const skillDir = path.join(rootDir, 'plugin', 'skills', 'sabura');
 const scriptsDir = path.join(skillDir, 'scripts');
 const editorDir = path.join(skillDir, 'editor');
+const codexDir = path.join(rootDir, 'plugins', 'sabura', 'skills', 'sabura');
 
 export const MAX_PLUGIN_FILE_BYTES = 256 * 1024;
 const PART_TARGET_BYTES = 200 * 1024;
@@ -85,11 +87,16 @@ export function splitAtLines(text, target = PART_TARGET_BYTES) {
   return parts;
 }
 
-/** Every generated file in the skill folder, by absolute path. */
+/** Every generated file in both packages, by absolute path. */
 export function pluginFiles() {
   const files = {};
-  for (const rel of [...MODULES, ENTRY]) files[destination(rel)] = copySource(rel);
-  splitAtLines(fs.readFileSync(path.join(rootDir, 'sabura.html'), 'utf8')).forEach((part, i) => {
+  const editor = fs.readFileSync(path.join(rootDir, 'sabura.html'), 'utf8');
+  for (const rel of [...MODULES, ENTRY]) {
+    const file = destination(rel);
+    files[file] = copySource(rel);
+    files[path.join(codexDir, path.relative(skillDir, file))] = files[file];
+  }
+  splitAtLines(editor).forEach((part, i) => {
     files[path.join(editorDir, `sabura.part${i + 1}.html`)] = part;
   });
   for (const [file, content] of Object.entries(files)) {
@@ -97,6 +104,13 @@ export function pluginFiles() {
     if (bytes >= MAX_PLUGIN_FILE_BYTES) {
       throw new Error(`${path.relative(rootDir, file)} is ${bytes} bytes; plugin files must stay under ${MAX_PLUGIN_FILE_BYTES}`);
     }
+  }
+  // Codex installs a separate skill with the same CLI and a single editor file.
+  // Keep platform-specific browser instructions out of the other package.
+  files[path.join(codexDir, 'sabura.html')] = editor;
+  for (const name of ['commands', 'visual-style', 'illustrated-learning-journey', 'interactions', 'wheel']) {
+    const ref = path.join('references', name + '.md');
+    files[path.join(codexDir, ref)] = fs.readFileSync(path.join(skillDir, ref), 'utf8');
   }
   return files;
 }
@@ -114,6 +128,7 @@ function leftovers(wanted) {
   };
   walk(scriptsDir);
   walk(editorDir);
+  walk(path.join(codexDir, 'scripts'));
   return found.filter((file) => fs.existsSync(file) && !(file in wanted));
 }
 
